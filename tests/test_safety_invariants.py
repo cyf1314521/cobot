@@ -117,7 +117,7 @@ def test_cli_build_agent_reads_secret_names_from_environment_config(tmp_path):
         os.environ,
         {
             "MCA_CUSTOM_SECRET": "custom-secret-value",
-            "MINI_CODING_AGENT_SECRET_ENV_NAMES": "MCA_CUSTOM_SECRET",
+            "COBOT_SECRET_ENV_NAMES": "MCA_CUSTOM_SECRET",
         },
         clear=True,
     ), patch("cobot.cli.OllamaModelClient", DummyModelClient):

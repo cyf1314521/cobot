@@ -28,7 +28,7 @@ MAX_HISTORY = 12000
 DOC_NAMES = ("AGENTS.md", "README.md", "pyproject.toml", "package.json")
 # 路径**片段**集合：列目录、过滤工具可见文件时，若任一层目录名为其中任一值则忽略。
 # 本文件内未使用，由 `tools` / `runtime` 引用，集中定义便于与「工作区」概念同步修改。
-IGNORED_PATH_NAMES = {".git", ".cobot", ".pico", "__pycache__", ".pytest_cache", ".ruff_cache", ".venv", "venv"}
+IGNORED_PATH_NAMES = {".git", ".cobot", "__pycache__", ".pytest_cache", ".ruff_cache", ".venv", "venv"}
 
 
 def now():

@@ -9,7 +9,7 @@
 - `build_agent`：装配 `Cobot` 的单一入口。
 - `main`：打印欢迎页后分支到 `ask()` 或 REPL 内置命令（`/memory` 等）。
 
-**敏感信息**：`DEFAULT_SECRET_ENV_NAMES` 与 `COBOT_SECRET_ENV_NAMES`（及历史兼容名 `PICO_SECRET_ENV_NAMES`）用于告诉 runtime
+**敏感信息**：`DEFAULT_SECRET_ENV_NAMES` 与 `COBOT_SECRET_ENV_NAMES` 用于告诉 runtime
 哪些环境变量名需要在 trace 里脱敏（非“自动从环境读密钥列表”的业务逻辑）。
 
 **常量与入口**：欢迎 ASCII、`argparse` 定义、`main` 的 REPL/one-shot 分支见文件后半部分。
@@ -66,9 +66,6 @@ DEFAULT_OPENAI_MODEL = "gpt-5.4"
 DEFAULT_OPENAI_BASE_URL = "https://www.right.codes/codex/v1"
 DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-4-6"
 DEFAULT_ANTHROPIC_BASE_URL = "https://www.right.codes/claude/v1"
-# 历史兼容：更早的变量名，仍可读入。
-LEGACY_SECRET_ENV_NAMES_VAR = "MINI_CODING_AGENT_SECRET_ENV_NAMES"
-LEGACY_PICO_SECRET_ENV_NAMES_VAR = "PICO_SECRET_ENV_NAMES"
 # 逗号分隔的「额外脱敏环境变量名」，会并入 runtime 的 secret 名单（仍是大写名比对）。
 SECRET_ENV_NAMES_VAR = "COBOT_SECRET_ENV_NAMES"
 
@@ -149,12 +146,7 @@ def _configured_secret_names(args):
     configured_secret_names = set(DEFAULT_SECRET_ENV_NAMES)
     # `--secret-env-name` 可重复出现，append 到 `args.secret_env_names`。
     configured_secret_names.update(str(name).upper() for name in args.secret_env_names)
-    # 优先 COBOT_SECRET_ENV_NAMES，其次 PICO_SECRET_ENV_NAMES，再次 MINI_CODING_AGENT_SECRET_ENV_NAMES。
     extra_names = os.environ.get(SECRET_ENV_NAMES_VAR, "")
-    if not extra_names.strip():
-        extra_names = os.environ.get(LEGACY_PICO_SECRET_ENV_NAMES_VAR, "")
-    if not extra_names.strip():
-        extra_names = os.environ.get(LEGACY_SECRET_ENV_NAMES_VAR, "")
     if extra_names.strip():
         configured_secret_names.update(
             item.strip().upper()
