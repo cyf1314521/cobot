@@ -124,6 +124,12 @@ def _infer_run_duration_ms(events):
     return max(0.0, (end_dt - start_dt).total_seconds() * 1000.0)
 
 
+def aggregate_run_artifacts(runs_root):
+    """遍历 `.cobot/runs/<run_id>/`（或等价目录），聚合 trace.jsonl + report.json。
+
+    典型用法是把 workspace 根下的 runs 目录传进来；函数会对每个子目录尝试读取
+    report.json / trace.jsonl，汇总工具耗时分布、cache 命中、stop_reason 等。
+    """
     runs_root = Path(runs_root)
     # 确定性遍历：sorted 让多次跑结果稳定
     run_dirs = sorted(path for path in runs_root.glob("*") if path.is_dir())

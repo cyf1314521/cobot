@@ -1269,6 +1269,7 @@ class Cobot:
                     "duration_ms": int((time.monotonic() - prompt_started_at) * 1000),
                 },
             )
+            #创建检查点，文件发生变化时触发
             if prompt_metadata.get("resume_status") == CHECKPOINT_PARTIAL_STALE_STATUS:
                 checkpoint = self.create_checkpoint(task_state, user_message, trigger="freshness_mismatch")
                 self.run_store.write_task_state(task_state)
@@ -1280,6 +1281,7 @@ class Cobot:
                         "trigger": "freshness_mismatch",
                     },
                 )
+            #创建检查点，运行参数发生变化时触发
             elif prompt_metadata.get("resume_status") == CHECKPOINT_WORKSPACE_MISMATCH_STATUS:
                 self.emit_trace(
                     task_state,
@@ -1298,6 +1300,7 @@ class Cobot:
                         "trigger": "workspace_mismatch",
                     },
                 )
+            #创建检查点，上下文减少时触发
             if prompt_metadata.get("budget_reductions"):
                 checkpoint = self.create_checkpoint(task_state, user_message, trigger="context_reduction")
                 self.run_store.write_task_state(task_state)
@@ -1325,6 +1328,7 @@ class Cobot:
                 prompt_cache_key = prompt_metadata.get("prompt_cache_key")
                 prompt_cache_retention = "in_memory"
             model_started_at = time.monotonic()
+            #调用模型
             raw = self.model_client.complete(
                 prompt,
                 self.max_new_tokens,
@@ -1338,6 +1342,7 @@ class Cobot:
                 prompt_metadata.update(completion_metadata)
             self.last_completion_metadata = completion_metadata
             self.last_prompt_metadata = prompt_metadata
+            #解析模型输出
             kind, payload = self.parse(raw)
             self.emit_trace(
                 task_state,
@@ -1348,7 +1353,7 @@ class Cobot:
                     "duration_ms": int((time.monotonic() - model_started_at) * 1000),
                 },
             )
-
+            #执行工具
             if kind == "tool":
                 tool_steps += 1
                 name = payload.get("name", "")
@@ -1388,7 +1393,7 @@ class Cobot:
                     },
                 )
                 continue
-
+            #模型意识到说错了，重试
             if kind == "retry":
                 self.record({"role": "assistant", "content": payload, "created_at": now()})
                 self.run_store.write_task_state(task_state)
@@ -1421,6 +1426,7 @@ class Cobot:
             self.run_store.write_report(task_state, self.redact_artifact(self.build_report(task_state)))
             return final
 
+        #达到最大尝试次数，停止
         if attempts >= max_attempts and tool_steps < self.max_steps:
             final = "Stopped after too many malformed model responses without a valid tool call or final answer."
             task_state.stop_retry_limit(final)
